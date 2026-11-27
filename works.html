@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>作品 | 探索・地理</title>
-<link rel="stylesheet" href="css/style.css?v=20261104-editorial">
-<link rel="stylesheet" href="css/works.css?v=20261104-editorial">
+<link rel="stylesheet" href="css/style.css?v=20261127-themes">
+<link rel="stylesheet" href="css/works.css?v=20261127-themes">
 </head>
 <body class="works-page">
-<header class="site-header">
+<header class="site-header" id="page-top">
   <nav class="top-nav">
     <a href="index.html">首頁</a>
     <a href="grade1/index.html">一年級</a>
@@ -23,36 +23,96 @@
 <main class="content">
   <section class="works-section">
     <header class="gallery-intro">
-      <p class="gallery-kicker"><span aria-hidden="true"></span>學生創作專題 <span class="kicker-en" lang="en">OPEN BRUSH / VIRTUAL REALITY</span></p>
+      <p class="gallery-kicker"><span aria-hidden="true"></span>學生作品與活動 <span class="kicker-en" lang="en">STUDENT WORKS &amp; EVENTS</span></p>
       <div class="gallery-heading">
-        <div><p class="gallery-overline">VR 頭盔 3D 繪圖</p><h2>讓想像，<br>成為可以走進的世界<span class="title-stop">。</span></h2></div>
-        <div class="gallery-deck"><p>從一棟小屋，到一碗夏日刨冰。<br>學生用 Open Brush 在立體空間裡，<br>畫下生活中的記憶與想像。</p><a href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/" target="_blank" rel="noopener">探索全部 3D 作品 <span aria-hidden="true">↗</span></a></div>
+        <div><p class="gallery-overline">依主題瀏覽</p><h2>戴上頭盔，<br>把地理帶進立體世界<span class="title-stop">。</span></h2></div>
+        <div class="gallery-deck"><p>從 3D 立體繪畫到 VR 球類比賽，<br>每個主題都收錄活動海報、說明<br>與學生的作品紀錄。</p></div>
       </div>
-      <div class="gallery-index"><span>作品與創作故事</span><span lang="en">SELECTED WORKS — 02</span></div>
     </header>
 
-    <div class="works-grid">
-      <article class="work-card work-card-home">
-        <div class="work-preview"><iframe src="works-preview.html?model=student-202.glb" title="202 陳O涵 三層小屋 3D 作品預覽" tabindex="0"></iframe><p><span>01 / 三層小屋</span><span>3D 互動預覽</span></p></div>
-        <div class="work-copy">
-          <p class="work-student"><span>生活與空間</span>202 陳O涵</p>
-          <h3>三層小屋</h3>
-          <p>這次 VR 繪畫活動很有趣，也有一些挑戰。我創作一棟三層小房子，只畫兩面牆，讓觀看者能一眼看見屋內安排。一樓客廳有一隻喝咖啡的狗，靈感來自妹妹喜歡的卡通，也讓我想到外公閱讀、喝咖啡的畫面。因為我喜歡看書，二樓設計成書房。</p>
-          <a class="work-link" href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/?model=student-202.glb" target="_blank" rel="noopener">開啟 3D 作品 <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
+    <nav id="work-themes" class="theme-nav" aria-label="作品主題">
+      <a href="#theme-vr-art"><span>01</span><strong>VR 3D 繪畫</strong><small>地理 × 藝術冒險隊・2 件作品</small></a>
+      <a href="#theme-vr-sports"><span>02</span><strong>VR 球類比賽</strong><small>VR 網球挑戰賽・12/7 開打</small></a>
+    </nav>
 
-      <article class="work-card work-card-ice">
-        <div class="work-preview"><iframe src="works-preview.html?model=student-203.glb" title="203 鄭O允 台灣夏日刨冰 3D 作品預覽" tabindex="0"></iframe><p><span>02 / 台灣夏日刨冰</span><span>3D 互動預覽</span></p></div>
-        <div class="work-copy">
-          <p class="work-student"><span>風土與日常</span>203 鄭O允</p>
-          <h3>台灣夏日刨冰</h3>
-          <p>我以刨冰代表台灣夏天。夏天隨處可見的冰品，有多種口味，再加上一點配料更好吃；我希望這件作品讓大家感受到夏日清涼，也喜歡這份甜點。</p>
-          <a class="work-link" href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/?model=student-203.glb" target="_blank" rel="noopener">開啟 3D 作品 <span aria-hidden="true">→</span></a>
+    <!-- 主題 01：VR 3D 繪畫 -->
+    <section id="theme-vr-art" class="work-theme" aria-labelledby="theme-art-title">
+      <div class="theme-head">
+        <div><p class="theme-label">01 / OPEN BRUSH · VR ART</p><h2 id="theme-art-title">VR 3D 繪畫</h2></div>
+        <p>用 Meta Quest 3 與 Open Brush，<br>在立體空間裡畫出你的地方印象。</p>
+      </div>
+
+      <div class="theme-event">
+        <a class="theme-poster" href="assets/works/poster-vr-art.jpg" target="_blank" rel="noopener" aria-label="開啟「VR 創世神：地理 × 藝術冒險隊」海報大圖">
+          <img src="assets/works/poster-vr-art.jpg" width="1051" height="1497" alt="VR 創世神：地理 × 藝術冒險隊活動海報" loading="lazy" decoding="async">
+          <span class="poster-zoom">查看海報大圖 ↗</span>
+        </a>
+        <div class="theme-info">
+          <p class="theme-info-kicker">活動海報</p>
+          <h3>VR 創世神：地理 × 藝術冒險隊</h3>
+          <p class="theme-info-lead">生活就是地理，熟悉的事物也能變成藝術。</p>
+          <dl class="theme-facts">
+            <div><dt>創作主題</dt><dd>① 我的生活地標　② 代表臺灣的生活物件</dd></div>
+            <div><dt>活動方式</dt><dd>利用一週（5 天）午休時間，練習 VR 頭盔與 Open Brush 操作，完成 3D 立體繪畫作品</dd></div>
+            <div><dt>參加對象</dt><dd>本校國二學生・限額 6 名</dd></div>
+            <div><dt>地點</dt><dd>三樓 e 化教室 A</dd></div>
+          </dl>
+          <a class="theme-action" href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/" target="_blank" rel="noopener">探索全部 3D 作品 <span aria-hidden="true">↗</span></a>
         </div>
-      </article>
-    </div>
-    <p class="gallery-note">觀看提示：在預覽中拖曳可轉動視角；點選「開啟 3D 作品」可在完整畫面中探索。</p>
+      </div>
+
+      <div class="gallery-index"><span>作品與創作故事</span><span lang="en">SELECTED WORKS — 02</span></div>
+      <div class="works-grid">
+        <article class="work-card work-card-home">
+          <div class="work-preview"><iframe src="works-preview.html?model=student-202.glb" title="202 陳O涵 三層小屋 3D 作品預覽" tabindex="0"></iframe><p><span>01 / 三層小屋</span><span>3D 互動預覽</span></p></div>
+          <div class="work-copy">
+            <p class="work-student"><span>生活與空間</span>202 陳O涵</p>
+            <h3>三層小屋</h3>
+            <p>這次 VR 繪畫活動很有趣，也有一些挑戰。我創作一棟三層小房子，只畫兩面牆，讓觀看者能一眼看見屋內安排。一樓客廳有一隻喝咖啡的狗，靈感來自妹妹喜歡的卡通，也讓我想到外公閱讀、喝咖啡的畫面。因為我喜歡看書，二樓設計成書房。</p>
+            <a class="work-link" href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/?model=student-202.glb" target="_blank" rel="noopener">開啟 3D 作品 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="work-card work-card-ice">
+          <div class="work-preview"><iframe src="works-preview.html?model=student-203.glb" title="203 鄭O允 台灣夏日刨冰 3D 作品預覽" tabindex="0"></iframe><p><span>02 / 台灣夏日刨冰</span><span>3D 互動預覽</span></p></div>
+          <div class="work-copy">
+            <p class="work-student"><span>風土與日常</span>203 鄭O允</p>
+            <h3>台灣夏日刨冰</h3>
+            <p>我以刨冰代表台灣夏天。夏天隨處可見的冰品，有多種口味，再加上一點配料更好吃；我希望這件作品讓大家感受到夏日清涼，也喜歡這份甜點。</p>
+            <a class="work-link" href="https://traihonhwetw.github.io/ltjh-open-brush-gallery/?model=student-203.glb" target="_blank" rel="noopener">開啟 3D 作品 <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+      <p class="gallery-note">觀看提示：在預覽中拖曳可轉動視角；點選「開啟 3D 作品」可在完整畫面中探索。</p>
+      <div class="theme-back"><a href="#work-themes">回到主題選單 ↑</a></div>
+    </section>
+
+    <!-- 主題 02：VR 球類比賽 -->
+    <section id="theme-vr-sports" class="work-theme" aria-labelledby="theme-sports-title">
+      <div class="theme-head">
+        <div><p class="theme-label">02 / VR SPORTS</p><h2 id="theme-sports-title">VR 球類比賽</h2></div>
+        <p>戴上頭盔、熱血單挑，<br>用多合一運動 VR 來一場球場對決。</p>
+      </div>
+
+      <div class="theme-event">
+        <a class="theme-poster" href="assets/works/poster-vr-tennis.jpg" target="_blank" rel="noopener" aria-label="開啟「VR 網球挑戰賽」海報大圖">
+          <img src="assets/works/poster-vr-tennis.jpg" width="1080" height="1920" alt="立德國中二年級限定 VR 網球挑戰賽活動海報" loading="lazy" decoding="async">
+          <span class="poster-zoom">查看海報大圖 ↗</span>
+        </a>
+        <div class="theme-info">
+          <p class="theme-info-kicker">活動海報</p>
+          <h3>VR 網球挑戰賽</h3>
+          <p class="theme-info-lead">1 VS 1，一對一對打。</p>
+          <dl class="theme-facts">
+            <div><dt>開賽時間</dt><dd>預計 12/7（一）起，午休時間開打</dd></div>
+            <div><dt>比賽項目</dt><dd>VR 頭盔多合一運動（All-In-One Sports VR）・網球</dd></div>
+            <div><dt>參賽對象</dt><dd>本校二年級學生限定・預計每班 2 名，合計 6 名選手</dd></div>
+          </dl>
+          <div class="theme-pending"><strong>比賽紀錄即將更新</strong><span>賽程結果與精彩畫面將在比賽後陸續放上。</span></div>
+        </div>
+      </div>
+      <div class="theme-back"><a href="#work-themes">回到主題選單 ↑</a></div>
+    </section>
   </section>
 </main>
 </body></html>
