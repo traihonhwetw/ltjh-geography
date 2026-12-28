@@ -19,7 +19,7 @@
     <a href="feedback.html">問題與回饋</a>
   </nav>
 <div hidden id="mode"></div><div class="intro"><div class="eyebrow">探索・地理　 /　 NORTHEAST ASIA</div><h1>我的學習成果</h1><p>國二上學期　｜　東北亞地理・第 5、6 課任選一課</p></div></header>
-<main><section id="gate" class="paper"><div style="padding:0 0 20px"><h2>心智圖作品整理中</h2><p>第 5、6 課任選一課即可。作品與評語核對完成後，會在這裡開放查詢。</p></div><form id="login" hidden><label for="idcode">輸入五碼班級座號</label><div class="row"><input id="idcode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="例 20101" required><button type="submit">查看成果　→</button></div><p id="hint" class="muted"></p><p id="error" role="alert"></p></form></section>
+<main><section id="gate" class="paper"><div style="padding:0 0 20px"><h2>心智圖作品整理中</h2><p>第 5、6 課任選一課即可。作品與評語核對完成後，會在這裡開放查詢。</p></div><form id="login" hidden><label for="idcode">輸入五碼班級座號</label><div class="row"><input id="idcode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="五碼數字" required><button type="submit">查看成果　→</button></div><p id="hint" class="muted"></p><p id="error" role="alert"></p></form></section>
 <section id="results" hidden><div class="paper profile"><div class="row"><h2 id="who" tabindex="-1"></h2><button class="quiet" id="exit">結束查詢</button></div><div class="stats"><div class="metrics" id="metrics"></div><div><b>兩課分數比較</b><svg viewBox="0 0 330 144" id="chart" role="img"></svg></div></div><div class="muted" id="note"></div></div><div class="row section"><h2>我的心智圖</h2><small>點圖片看大圖，展開評語看修改建議</small></div><div id="cards"></div></section>
 <footer>立德國中　／　115 學年度上學期　·　資料截至 2026/12/28<br>分數及評語來自 Edcafe AI，正式成績以老師確認為準。</footer></main>
 <dialog id="viewer"><div class="row"><b id="caption"></b><div class="left"><button id="toggle" class="quiet">放大</button><button class="quiet" id="close">關閉</button></div></div><div id="zoom"><img id="detail" alt=""></div></dialog>
@@ -47,32 +47,37 @@ function card(k,d){
  
  let score=el('div','score',d.score??'待確認');if(d.score!=null)score.append(el('small','',' / 100'));head.append(score);
  d.images.forEach((src,i)=>{let btn=el('button','image'),img=el('img');img.src=src;img.alt=topics[k]+'心智圖，第 '+(i+1)+' 張';btn.append(img,el('span','','＋ 查看大圖'));btn.onclick=()=>{$('caption').textContent='第 '+k+' 課心智圖';$('detail').src=src;$('detail').alt=img.alt;$('viewer').showModal()};article.append(btn)});
- let b=el('div','work'),detail=el('details'),lines=d.lines.map(l=>l.replaceAll('**',''));
- b.append(el('small','','繳交時間　'+d.time),el('p','excerpt',lines[0]));
+ let b=el('div','work'),detail=el('details'),lines=cleanFeedback(d.lines);
+ b.append(el('p','excerpt',lines[0]));
  detail.append(el('summary','','完整評語與修改建議'));lines.forEach(l=>detail.append(el('p','full',l)));b.append(detail);article.append(b);return article;
 }
-function render(id,items){
- const valid=/^2[0-9]{4}$/.test(id);
- $('who').textContent=valid?'二年 '+Number(id.slice(1,3))+' 班　'+Number(id.slice(3))+' 號':'待核對　'+id;
+function render(items){
+ $('who').textContent='學習紀錄';
  let lessons=[5,6].map(k=>items.find(i=>i.lesson===k)),vals=lessons.map(d=>d?.score),scores=vals.filter(Number.isFinite),delta=vals[1]-vals[0];
  let metrics=$('metrics');metrics.replaceChildren();
  for(let [label,v,note] of [['已收作品',items.length,'件'],[items.length===1?'本次評分':'作品平均',scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—','滿分 100'],items.length===1?['選做課次',items[0].lesson,'第 5、6 課擇一']:['兩課分差',scores.length===2?(delta>0?'+':'')+delta:'—','第 6 課減第 5 課']]){let m=el('div');m.append(el('span','',label),el('strong','',v),el('small','',note));metrics.append(m)}
- $('chart').parentElement.hidden=items.length<2;$('metrics').style.gridColumn=items.length===1?'1 / -1':'';if(items.length>1)chart(vals);$('note').textContent=!valid?'座號尚未確認，這份作品暫不列入任何學生的紀錄。':items.length===2?'✓ 已完成選做作業。兩課主題不同，平均與分差僅供參考。':'✓ 已完成選做作業。這次任選一課即可。';
+ $('chart').parentElement.hidden=items.length<2;$('metrics').style.gridColumn=items.length===1?'1 / -1':'';if(items.length>1)chart(vals);$('note').textContent=items.length===2?'✓ 已完成選做作業。兩課主題不同，平均與分差僅供參考。':'✓ 已完成選做作業。這次任選一課即可。';
  $('cards').replaceChildren(...items.map(d=>card(d.lesson,d)));$('gate').hidden=true;$('results').hidden=false;$('who').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function clearView(){
  $('viewer').close();$('detail').removeAttribute('src');$('results').hidden=true;$('gate').hidden=false;
  for(let key of ['cards','metrics','who','note','chart','error'])$(key).replaceChildren();
- $('chart').removeAttribute('aria-label');$('login').reset();window.scrollTo(0,0);
+ $('chart').removeAttribute('aria-label');$('login').reset();$('detail').alt='';$('caption').textContent='';window.scrollTo(0,0);
 }
-$('exit').onclick=clearView;$('close').onclick=()=>$('viewer').close();
+$('close').onclick=()=>$('viewer').close();
 $('detail').onclick=$('toggle').onclick=()=>{$('toggle').textContent=$('zoom').classList.toggle('big')?'縮小':'放大'};
 $('viewer').onclose=()=>{$('detail').removeAttribute('src');$('zoom').classList.remove('big');$('toggle').textContent='放大'};
-window.addEventListener('pagehide',clearView);
+function cleanFeedback(lines){
+ const result=lines.map(line=>line.replaceAll('**','').trim()
+  .replace(/^(?:班級座號|座號|學號)?[\s:：]*[0-9０-９]{5}(?![0-9０-９])(?:\s*同學)?[\s、,，:：！!。]*/u,''))
+  .filter(line=>line&&!/\d{5}|2\s*0\s*\d[\s/—-]+\d{1,2}(?!\d)|班級|座號|學號|姓名|[\d一二三四五六七八九十]\s*(?:班|號)|@/u.test(line.normalize('NFKC')));
+ return result.length?result:['評語待確認。'];
+}
+
 $('mode').textContent='心智圖與評語';
 $('hint').textContent='請輸入你上傳心智圖時填寫的五碼班級座號。查完後請按「結束查詢」。';
 let seq=0,timer,active;
-function end(){seq++;active?.abort();clearTimeout(timer);clearView();$('login').querySelector('button').disabled=false}
+function end(){seq++;active?.abort();clearTimeout(timer);clearView();$('idcode').value='';$('idcode').disabled=false;$('login').querySelector('button').disabled=false}
 $('exit').onclick=end;
 function tick(){clearTimeout(timer);if(!$('results').hidden)timer=setTimeout(end,180000)}
 for(const ev of ['pointerdown','keydown','scroll'])document.addEventListener(ev,tick,{passive:true,capture:true});
@@ -81,19 +86,20 @@ $('login').onsubmit=async event=>{
  event.preventDefault();
  let id=$('idcode').value.normalize('NFKC').trim(),msg=$('error'),submit=$('login').querySelector('button');
  if(!/^2[0-9]{4}$/.test(id)){msg.textContent='請輸入國二的五碼班級座號。';return}
- const run=++seq;submit.disabled=true;msg.textContent='正在讀取作品…';active=new AbortController();
- const stop=setTimeout(()=>active?.abort(),25000);
+ $('idcode').value='';$('idcode').disabled=true;
+ const run=++seq;submit.disabled=true;msg.textContent='正在讀取作品…';const controller=active=new AbortController();
+ const stop=setTimeout(()=>controller.abort(),25000);
  try{
   const resp=await fetch('https://map-grader.vercel.app/api/learning',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:id}),cache:'no-store',referrerPolicy:'no-referrer',signal:active.signal});
   if(run!==seq)return;
-  if(resp.status===404){msg.textContent='沒有找到這組座號的作品。若已上傳，請向老師確認填寫的班級座號。';return}
+  if(resp.status===404){msg.textContent='查無作品，請確認輸入的五碼，或詢問老師。';return}
   if(resp.status===429){msg.textContent='短時間內查詢次數過多，請稍後再試。';return}
   if(!resp.ok)throw Error();
   const data=await resp.json();
-  if(!Array.isArray(data)||!data.length||!data.every(d=>d.code===id&&[5,6].includes(d.lesson)&&Array.isArray(d.images)&&d.images.every(x=>x.startsWith('data:image/webp;base64,'))&&Number.isFinite(d.score)))throw Error();
-  if(run===seq){render(id,data);tick()}
+  if(!Array.isArray(data)||!data.length||!data.every(d=>Object.keys(d).every(k=>['lesson','lines','score','images'].includes(k))&&[5,6].includes(d.lesson)&&Array.isArray(d.lines)&&d.lines.every(l=>typeof l==='string')&&Array.isArray(d.images)&&d.images.every(x=>/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(x))&&Number.isFinite(d.score)))throw Error();
+  if(run===seq){msg.textContent='';render(data);tick()}
  }catch{if(run===seq)msg.textContent='目前無法讀取作品，請稍後再試。'}
- finally{clearTimeout(stop);if(run===seq)submit.disabled=false}
+ finally{clearTimeout(stop);if(run===seq){submit.disabled=false;$('idcode').disabled=false}}
 };
 
 </script></body></html>
