@@ -6,6 +6,8 @@
 @media(min-width:761px){article:only-child{grid-column:1/-1;display:grid;grid-template-columns:56% 44%;grid-template-rows:auto 1fr}article:only-child .image{grid-area:1/1/3/2;height:100%;min-height:385px}article:only-child .image img{height:100%;position:absolute;inset:0;max-height:680px;margin:auto}article:only-child .work{grid-column:2}article:only-child .work:last-child{padding-top:0}article:only-child .excerpt{-webkit-line-clamp:5}}
 .top-nav{max-width:1300px;flex-wrap:wrap;justify-content:center;padding:0;margin:auto;gap:0;width:100%;background:#10110b}.top-nav a{padding:15px 17px;font-weight:400;font-size:14px;color:#e7e4d8;text-decoration:none;letter-spacing:.08em}.top-nav a:is(:hover,:focus,.active){box-shadow:inset 0 -3px #e4c05b;color:#ffdb79}.intro{max-width:640px}
 @media(max-width:760px){.top-nav a{font-size:12px;padding:10px 9px}.intro{padding-top:23px}}@media(max-width:390px){.top-nav a{letter-spacing:0;padding:8px 7px}}
+.score{white-space:nowrap}.text-submission{background:#edf4eb;font-size:20px} .full{overflow-wrap:anywhere} .work:has(.score){flex-wrap:wrap}
+@media(max-width:600px){.metrics strong{font-size:25px}.metrics small{font-size:11px}}
 </style></head>
 <body><header><canvas id="terrain" aria-hidden="true"></canvas><nav class="top-nav">
     <a href="index.html">首頁</a>
@@ -18,15 +20,15 @@
     <a href="works.html">作品</a>
     <a href="feedback.html">問題與回饋</a>
   </nav>
-<div hidden id="mode"></div><div class="intro"><div class="eyebrow">探索・地理　 /　 NORTHEAST ASIA</div><h1>我的學習成果</h1><p>國二上學期　｜　東北亞地理・第 5、6 課任選一課</p></div></header>
+<div hidden id="mode"></div><div class="intro"><div class="eyebrow">探索・地理　 /　 GEOGRAPHY PORTFOLIO</div><h1>我的學習成果</h1><p>上學期地理心智圖　｜　查看已繳交的作品、評分與建議</p></div></header>
 <main><section id="gate" class="paper"><form id="login"><label for="idcode">輸入五碼班級座號</label><div class="row"><input id="idcode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="五碼數字" required><button type="submit">查看成果　→</button></div><p id="hint" class="muted"></p><p id="error" role="alert"></p></form></section>
-<section id="results" hidden><div class="paper profile"><div class="row"><h2 id="who" tabindex="-1"></h2><button class="quiet" id="exit">結束查詢</button></div><div class="stats"><div class="metrics" id="metrics"></div><div><b>兩課分數比較</b><svg viewBox="0 0 330 144" id="chart" role="img"></svg></div></div><div class="muted" id="note"></div></div><div class="row section"><h2>我的心智圖</h2><small>點圖片看大圖，展開評語看修改建議</small></div><div id="cards"></div></section>
+<section id="results" hidden><div class="paper profile"><div class="row"><h2 id="who" tabindex="-1"></h2><button class="quiet" id="exit">結束查詢</button></div><div class="stats"><div class="metrics" id="metrics"></div><div><b>各課分數比較</b><svg viewBox="0 0 330 144" id="chart" role="img"></svg></div></div><div class="muted" id="note"></div></div><div class="row section"><h2>我的心智圖</h2><small>點圖片看大圖，展開評語看修改建議</small></div><div id="cards"></div></section>
 <footer>立德國中　／　115 學年度上學期　·　資料截至 2026/12/28<br>分數及評語來自 Edcafe AI，正式成績以老師確認為準。</footer></main>
 <dialog id="viewer"><div class="row"><b id="caption"></b><div class="left"><button id="toggle" class="quiet">放大</button><button class="quiet" id="close">關閉</button></div></div><div id="zoom"><img id="detail" alt=""></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const topics={5:'東北亞的自然環境',6:'東北亞的經濟發展'};
+const topics={14:'海岸與島嶼',24:'中國的經濟發展與全球關連',33:'北美洲',34:'中南美洲',25:'東北亞的自然環境',26:'東北亞的經濟發展'};
 const el=(tag,cls='',s='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=s;return e};
 function land(){
  const c=$('terrain'),ctx=c.getContext('2d');c.width=1500;c.height=340;
@@ -34,29 +36,39 @@ function land(){
  for(let j=0;j<49;j++){ctx.beginPath();for(let i=0;i<=360;i++){let a=i*Math.PI/180,r=(20+j*12)*(1+.15*Math.cos(3*a+j*.04)+.075*Math.sin(5*a+j*.03)+.035*Math.sin(10*a));ctx.lineTo(1190+r*Math.cos(a)*1.33+j*2,105+r*Math.sin(a)-j*1.9)}ctx.stroke()}
  ctx.fillStyle='#edc75f';ctx.beginPath();ctx.arc(1190,105,6,0,Math.PI*2);ctx.fill();
 }land();
-function chart(vals){
+function chart(graded){
+ const vals=graded.map(d=>d.score),pos=i=>70+205*i/(vals.length-1);
  let s='',y=n=>110-.9*n;
  for(let n of [0,50,100])s+='<path stroke="#d3dcd5" stroke-dasharray="4 4" d="M37 '+y(n)+'H318"/><text x="28" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>';
- if(vals.every(Number.isFinite))s+='<path d="M95 '+y(vals[0])+' L262 '+y(vals[1])+'" stroke="#17725e" stroke-width="3"/>';
- vals.forEach((n,i)=>{let x=95+167*i;s+='<text x="'+x+'" y="137" text-anchor="middle">第 '+(i+5)+' 課</text>';if(Number.isFinite(n)){s+='<circle cx="'+x+'" cy="'+y(n)+'" r="6" fill="#f9be3c" stroke="#16473e" stroke-width="2"/><text font-weight="bold" x="'+(x+13)+'" y="'+(y(n)+5)+'">'+n+'</text>'}else{s+='<text x="'+x+'" y="69" text-anchor="middle">尚無分數</text>'}});
- $('chart').innerHTML='<g style="font:13px sans-serif;fill:#36564f">'+s+'</g>';$('chart').setAttribute('aria-label',vals.map((n,i)=>'第'+(5+i)+'課 '+(n??'無分數')).join('，'));
+ s+='<polyline fill="none" stroke="#17725e" stroke-width="3" points="'+vals.map((n,i)=>pos(i)+','+y(n)).join(' ')+'"/>';
+ vals.forEach((n,i)=>{let x=pos(i);s+='<text x="'+x+'" y="137" text-anchor="middle">第 '+graded[i].lesson+' 課</text>';if(Number.isFinite(n)){s+='<circle cx="'+x+'" cy="'+y(n)+'" r="6" fill="#f9be3c" stroke="#16473e" stroke-width="2"/><text font-weight="bold" x="'+(x+13)+'" y="'+(y(n)+5)+'">'+n+'</text>'}else{s+='<text x="'+x+'" y="69" text-anchor="middle">尚無分數</text>'}});
+ $('chart').innerHTML='<g style="font:13px sans-serif;fill:#36564f">'+s+'</g>';$('chart').setAttribute('aria-label',vals.map((n,i)=>'第'+graded[i].lesson+'課 '+(n??'無分數')).join('，'));
 }
 function card(k,d){
  let article=el('article',d?'paper':'empty'), head=el('div',d?'work row':'row'),t=el('div');
- t.append(el('div','unit','第 '+k+' 課'),el('h3','',topics[k]));head.append(t);article.append(head);
+ t.append(el('div','unit','第 '+k+' 課'),el('h3','',d.title));head.append(t);article.append(head);
  
- let score=el('div','score',d.score??'待確認');if(d.score!=null)score.append(el('small','',' / 100'));head.append(score);
- d.images.forEach((src,i)=>{let btn=el('button','image'),img=el('img');img.src=src;img.alt=topics[k]+'心智圖，第 '+(i+1)+' 張';btn.append(img,el('span','','＋ 查看大圖'));btn.onclick=()=>{$('caption').textContent='第 '+k+' 課心智圖';$('detail').src=src;$('detail').alt=img.alt;$('viewer').showModal()};article.append(btn)});
+ let score=el('div','score',d.score??'未評分');if(d.score!=null)score.append(el('small','',' / 100'));head.append(score);
+ if(d.submission)article.append(el('p','work text-submission','文字作答　'+d.submission));
+ d.images.forEach((src,i)=>{let btn=el('button','image'),img=el('img');img.src=src;img.alt=d.title+'心智圖，第 '+(i+1)+' 張';btn.append(img,el('span','','＋ 查看大圖'));btn.onclick=()=>{$('caption').textContent='第 '+k+' 課心智圖';$('detail').src=src;$('detail').alt=img.alt;$('viewer').showModal()};article.append(btn)});
  let b=el('div','work'),detail=el('details'),lines=cleanFeedback(d.lines);
  b.append(el('p','excerpt',lines[0]));
  detail.append(el('summary','','完整評語與修改建議'));lines.forEach(l=>detail.append(el('p','full',l)));b.append(detail);article.append(b);return article;
 }
 function render(items){
  $('who').textContent='學習紀錄';
- let lessons=[5,6].map(k=>items.find(i=>i.lesson===k)),vals=lessons.map(d=>d?.score),scores=vals.filter(Number.isFinite),delta=vals[1]-vals[0];
+ const graded=items.filter(d=>Number.isFinite(d.score)),many=graded.length>=2;
+ const mean=graded.length?+(graded.reduce((n,d)=>n+d.score,0)/graded.length).toFixed(1):'—';
+ const diff=many?graded.at(-1).score-graded[0].score:0;
  let metrics=$('metrics');metrics.replaceChildren();
- for(let [label,v,note] of [['已收作品',items.length,'件'],[items.length===1?'本次評分':'作品平均',scores.length?+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—','滿分 100'],items.length===1?['選做課次',items[0].lesson,'第 5、6 課擇一']:['兩課分差',scores.length===2?(delta>0?'+':'')+delta:'—','第 6 課減第 5 課']]){let m=el('div');m.append(el('span','',label),el('strong','',v),el('small','',note));metrics.append(m)}
- $('chart').parentElement.hidden=items.length<2;$('metrics').style.gridColumn=items.length===1?'1 / -1':'';if(items.length>1)chart(vals);$('note').textContent=items.length===2?'✓ 已完成選做作業。兩課主題不同，平均與分差僅供參考。':'✓ 已完成選做作業。這次任選一課即可。';
+ const summary=[['已繳交',items.length,'筆'],[many?'作品平均':'作品評分',mean,graded.length?'滿分 100':'未評分'],many?['分數變化',(diff>0?'+':'')+diff,'第 '+graded.at(-1).lesson+' 課減第 '+graded[0].lesson+' 課']:items.length>1?['已有評分',graded.length,'筆']:['繳交課次',items[0].lesson,'地理心智圖']];
+ for(let [label,v,note] of summary){let m=el('div');m.append(el('span','',label),el('strong','',v),el('small','',note));metrics.append(m)}
+ $('chart').parentElement.hidden=!many;$('metrics').style.gridColumn=many?'':'1 / -1';if(many)chart(graded);
+ let notes=[];
+ if(items.some(d=>d.lesson===5||d.lesson===6))notes.push('第 5、6 課任選一課即可。');
+ if(graded.length!==items.length)notes.push('「未評分」表示 Edcafe 只提供評語，不計入平均。');
+ if(many)notes.push('各課主題不同，分數比較僅供參考。');
+ $('note').textContent=notes.join('')||'展開完整評語，看看哪些地方可以再補充。';
  $('cards').replaceChildren(...items.map(d=>card(d.lesson,d)));$('gate').hidden=true;$('results').hidden=false;$('who').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function clearView(){
@@ -85,19 +97,19 @@ addEventListener('pagehide',end);
 $('login').onsubmit=async event=>{
  event.preventDefault();
  let id=$('idcode').value.normalize('NFKC').trim(),msg=$('error'),submit=$('login').querySelector('button');
- if(!/^2[0-9]{4}$/.test(id)){msg.textContent='請輸入國二的五碼班級座號。';return}
+ if(!/^[123][0-9]{4}$/.test(id)){msg.textContent='請輸入五碼班級座號。';return}
  $('idcode').value='';$('idcode').disabled=true;
  const run=++seq;submit.disabled=true;msg.textContent='正在讀取作品…';const controller=active=new AbortController();
  const stop=setTimeout(()=>controller.abort(),25000);
  try{
-  const resp=await fetch('https://map-grader.vercel.app/api/learning',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:id}),cache:'no-store',referrerPolicy:'no-referrer',signal:active.signal});
+  const resp=await fetch('https://map-grader.vercel.app/api/learning',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:id,scope:'all'}),cache:'no-store',referrerPolicy:'no-referrer',signal:active.signal});
   if(run!==seq)return;
   if(resp.status===404){msg.textContent='查無作品，請確認輸入的五碼，或詢問老師。';return}
   if(resp.status===429){msg.textContent='短時間內查詢次數過多，請稍後再試。';return}
   if(!resp.ok)throw Error();
   const data=await resp.json();
-  if(!Array.isArray(data)||!data.length||!data.every(d=>Object.keys(d).every(k=>['lesson','lines','score','images'].includes(k))&&[5,6].includes(d.lesson)&&Array.isArray(d.lines)&&d.lines.every(l=>typeof l==='string')&&Array.isArray(d.images)&&d.images.every(x=>/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(x))&&Number.isFinite(d.score)))throw Error();
-  if(run===seq){msg.textContent='';render(data);tick()}
+  if(!Array.isArray(data)||!data.length||!data.every(d=>Object.keys(d).every(k=>['lesson','lines','score','images','submission'].includes(k))&&Number.isInteger(d.lesson)&&Object.hasOwn(topics,id[0]+d.lesson)&&(!d.submission||(typeof d.submission==='string'&&d.submission.length<=30&&!/[0-9０-９@]/.test(d.submission)))&&Array.isArray(d.lines)&&d.lines.every(l=>typeof l==='string')&&Array.isArray(d.images)&&d.images.every(x=>/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(x))&&(Number.isFinite(d.score)||d.score===null)))throw Error();
+  if(run===seq){msg.textContent='';render(data.map(d=>({...d,title:topics[id[0]+d.lesson]})));tick()}
  }catch{if(run===seq)msg.textContent='目前無法讀取作品，請稍後再試。'}
  finally{clearTimeout(stop);if(run===seq){submit.disabled=false;$('idcode').disabled=false}}
 };
