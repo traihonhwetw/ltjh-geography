@@ -67,12 +67,12 @@ function card(k,d){
  let b=el('div','work'),detail=el('details'),lines=cleanFeedback(d.lines);
  const growth=feedbackGrowth(lines), panel=el('div','growth');
  for(const [key,title,css] of [['good','🌟 我做得好的地方',''],['next','🎯 我下一次可以更好的地方',' next']]){
-  const box=el('section','growth-box'+css),value=growth[key];
-  box.append(el('h4','',title),el('p',value?'':'muted',value||'原始評語未明確列出，請參考下方完整評語。'));
+  const value=growth[key];if(!value)continue;
+  const box=el('section','growth-box'+css);
+  box.append(el('h4','',title),el('p','',value));
   panel.append(box);
  }
- panel.append(el('p','growth-source','摘自 Edcafe 原始評語，未新增或改寫評分。'));
- b.append(panel);
+ if(panel.childElementCount){panel.append(el('p','growth-source','摘自 Edcafe 原始評語，未新增或改寫評分。'));b.append(panel)}else{detail.open=true;}
  detail.append(el('summary','','完整評語與修改建議'));lines.forEach(l=>detail.append(el('p','full',l)));b.append(detail);article.append(b);return article;
 }
 function render(items){
@@ -107,7 +107,7 @@ function cleanFeedback(lines){
 }
 
 function feedbackGrowth(lines){
- // Extract only clearly marked source text. Ambiguous feedback stays in full comments.
+ // Keep only source excerpts; do not generate new assessment.
  const result={good:'',next:''};
  const positive='做得好的地方|做得很好的地方|值得肯定的地方|亮點|優點|優勢|可取之處|表現良好|值得肯定|做得不錯|表現優異|正向回饋';
  const improvement='我下一次可以更好的地方|可以更好的地方|可改進的地方|改進方向|改進建議|修改建議|改善建議|加強建議|具體建議|下一步建議|待改進|待加強|需要改進|需要加強|建議';
@@ -115,15 +115,17 @@ function feedbackGrowth(lines){
  const goodHead=new RegExp('^(?:'+positive+')$','u');
  const otherHead=/^(?:總結|總評|整體評語|整體表現|評分|分數|評量|評分依據|評分標準|內容|架構|版面|正確性|完整性|創意|地理概念|建議與評分)(?:\s*[：:]|\s*$)/u;
  const clean=s=>s.replace(/^\s*(?:[-*•●▪◆✅🌟🎯💡]+|\d+[.、）)]|[一二三四五六七八九十]+[、.])\s*/u,'').trim();
- const positiveCue=/(?:值得肯定|做得(?:很好|不錯)|表現(?:良好|優異)|清楚(?:呈現|標示|說明|表達)|正確(?:標示|辨識|描述|說明|呈現)|完整(?:呈現|標示|說明)|條理清楚|脈絡清楚|整齊清楚|善用|很有創意)/u;
- const negativeCue=/(?:不夠|不足|不完整|不清楚|不正確|不適當|不太|未能|沒有|尚未|欠缺|缺少|仍需|錯誤|誤解|需要|建議|可以再|可再|若能|但|然而|如果|雖然)/u;
- const nextCue=/(?:建議(?:你|可|將|補|多|加|用|把|再|先|增加|改|使用|說明|標|仔細|注意|檢查)|可以再|可再|若能|需要(?:補充|增加|加強|改進|修正|標示|說明)|下次(?:可以|可|試著|建議))/u;
+ const positiveCue=/(?:值得肯定|做得(?:很好|不錯)|表現(?:良好|優異)|清楚(?:呈現|標示|說明|表達)|正確(?:標示|辨識|描述|說明|呈現)|完整(?:呈現|標示|說明)|(?:主題|重點|概念|架構|結構|層次|分類|分支|中心|邏輯|組織|脈絡|條理|圖像|標題|圖例|版面|內容|文字|關係|連結)(?:相當|很|較為|十分|非常)?(?:清楚|明確|正確|完整|適切|整齊|清晰|合理)|整齊清楚|善用|很有創意|富有創意|有條理)/u;
+ const negativeCue=/(?:不夠|不足|不完整|不清楚|不清晰|不明確|不正確|不適當|不太|未能|沒有|尚未|欠缺|缺少|缺乏|仍需|尚需|尚待|未達|錯誤|誤解|需要|建議|可以再|可再|若能|但|然而|不過|如果|雖然)/u;
+ const nextCue=/(?:建議(?:你|可|將|在|補|多|加|用|把|再|先|增加|改|使用|說明|標|仔細|注意|檢查|試著|下次)|(?:可以|可)(?:再|補充|增加|加強|改進|修正|標示|說明|加入|將|把|用|利用|使用|嘗試|試著)|若能|需要(?:補充|增加|加強|改進|修正|標示|說明)|(?:下次|下一次)(?:可以|可|試著|建議)|(?:請|試著)(?:補充|增加|加強|修正|標示|說明|加入|檢查|完成))/u;
+ const specificGap=/(?:缺少|欠缺|缺乏|尚未|未能|不夠|不足|不完整|仍需|尚需|應再)(?:[^。！？]*)(?:圖例|分支|地圖|地形|氣候|人口|產業|區域|比較|說明|關係|原因|內容|資料|例子|概念|標示|分類|細節|重點|連結|層次|關鍵字|標題|子題|架構|描述|資訊|名稱)/u;
+ const assessmentOnly=/^(?:本次評分|總分|得分|分數|評分結果|未達及格標準|未及格|達及格標準|已達及格標準)/u;
  let section='';
  for(const raw of lines){
-  // Split line breaks and clearly punctuated sentences, but preserve source words.
-  for(const part of raw.split(/\n|(?<=[。！？；])\s*/u)){
+  // Separate clearly marked contrasts from praise, as in narrative feedback.
+  for(const part of raw.split(/\n|(?<=[。！？；])\s*|[，,](?=但(?:是)?|然而|不過|建議|下一次|下次)/u)){
    let sentence=clean(part);
-   if(!sentence||sentence==='評語待確認。')continue;
+   if(!sentence||sentence==='評語待確認。'||assessmentOnly.test(sentence))continue;
    const head=sentence.match(headings);
    if(head){
     section=goodHead.test(head[1])?'good':'next';
@@ -132,7 +134,8 @@ function feedbackGrowth(lines){
    }else if(otherHead.test(sentence)||/^[^：:。！？]{1,12}[：:]/u.test(sentence)&&!positiveCue.test(sentence)&&!nextCue.test(sentence)){
     section='';continue;
    }
-   if(nextCue.test(sentence)){if(!result.next)result.next=sentence;continue}
+   if(assessmentOnly.test(sentence))continue;
+   if(nextCue.test(sentence)||specificGap.test(sentence)){if(!result.next)result.next=sentence;continue}
    if(section==='good'&&!negativeCue.test(sentence)&&!result.good){result.good=sentence;continue}
    if(section==='next'&&!result.next){result.next=sentence;continue}
    if(positiveCue.test(sentence)&&!negativeCue.test(sentence)&&!result.good)result.good=sentence;
