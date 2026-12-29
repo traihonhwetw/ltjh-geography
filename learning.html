@@ -8,6 +8,19 @@
 @media(max-width:760px){.top-nav a{font-size:12px;padding:10px 9px}.intro{padding-top:23px}}@media(max-width:390px){.top-nav a{letter-spacing:0;padding:8px 7px}}
 .score{white-space:nowrap}.text-submission{background:#edf4eb;font-size:20px} .full{overflow-wrap:anywhere} .work:has(.score){flex-wrap:wrap}
 @media(max-width:600px){.metrics strong{font-size:25px}.metrics small{font-size:11px}}
+
+/* Growth cards: excerpts of existing Edcafe feedback, not new grading. */
+.growth{display:grid;gap:10px;margin:0 0 15px}
+.growth-box{border:1px solid #e1e6dc;border-left:4px solid #348765;background:#f4f8f1;border-radius:6px;padding:12px 15px;overflow-wrap:anywhere}
+.growth-box.next{border-left-color:#b78733;background:#fcf7e9;border-color:#eadfc1;border-left-color:#b78733}
+.growth-box h4{font-size:15px;margin:0 0 4px;font-weight:800;color:#185946}
+.growth-box.next h4{color:#815c19}
+.growth-box p{font-size:15px;line-height:1.65;margin:0}
+.growth-box .muted{font-size:13px}
+.growth-source{margin:0 !important;color:#526660;font-size:12px}
+.score{font:700 14px/1.5 "Microsoft JhengHei","PingFang TC",sans-serif;color:#526660;background:#f2f4ef;border:1px solid #e1e6dc;padding:6px 10px;border-radius:4px}
+.score small{font-size:13px}.score-summary{margin-top:16px}.score-summary .stats{margin-top:8px}
+@media(max-width:760px){.growth-box{padding:10px 12px}.growth-box p{font-size:14px}}
 </style></head>
 <body><header><canvas id="terrain" aria-hidden="true"></canvas><nav class="top-nav">
     <a href="index.html">首頁</a>
@@ -20,9 +33,9 @@
     <a href="works.html">作品</a>
     <a href="feedback.html">問題與回饋</a>
   </nav>
-<div hidden id="mode"></div><div class="intro"><div class="eyebrow">探索・地理　 /　 GEOGRAPHY PORTFOLIO</div><h1>我的學習成果</h1><p>上學期地理心智圖　｜　查看已繳交的作品、評分與建議</p></div></header>
+<div hidden id="mode"></div><div class="intro"><div class="eyebrow">探索・地理　 /　 GEOGRAPHY PORTFOLIO</div><h1>我的地理成長紀錄</h1><p>發現作品的亮點，找到下一個小挑戰。</p></div></header>
 <main><section id="gate" class="paper"><form id="login"><label for="idcode">輸入五碼班級座號</label><div class="row"><input id="idcode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="五碼數字" required><button type="submit">查看成果　→</button></div><p id="hint" class="muted"></p><p id="error" role="alert"></p></form></section>
-<section id="results" hidden><div class="paper profile"><div class="row"><h2 id="who" tabindex="-1"></h2><button class="quiet" id="exit">結束查詢</button></div><div class="stats"><div class="metrics" id="metrics"></div><div><b>各課分數比較</b><svg viewBox="0 0 330 144" id="chart" role="img"></svg></div></div><div class="muted" id="note"></div></div><div class="row section"><h2>我的心智圖</h2><small>點圖片看大圖，展開評語看修改建議</small></div><div id="cards"></div></section>
+<section id="results" hidden><div class="paper profile"><div class="row"><h2 id="who" tabindex="-1"></h2><button class="quiet" id="exit">結束查詢</button></div><p class="muted">先看看你的作品與下一步建議，分數可在下方展開。</p><details class="score-summary" id="scoreSummary"><summary>查看繳交紀錄與分數</summary><div class="stats"><div class="metrics" id="metrics"></div><div><b>各課分數比較</b><svg viewBox="0 0 330 144" id="chart" role="img"></svg></div></div><div class="muted" id="note"></div></details></div><div class="row section"><h2>我的心智圖</h2><small>點圖片看大圖，從評語找出下一步</small></div><div id="cards"></div></section>
 <footer>立德國中　／　115 學年度上學期　·　資料截至 2026/12/28<br>分數及評語來自 Edcafe AI，正式成績以老師確認為準。</footer></main>
 <dialog id="viewer"><div class="row"><b id="caption"></b><div class="left"><button id="toggle" class="quiet">放大</button><button class="quiet" id="close">關閉</button></div></div><div id="zoom"><img id="detail" alt=""></div></dialog>
 <script>
@@ -48,15 +61,22 @@ function card(k,d){
  let article=el('article',d?'paper':'empty'), head=el('div',d?'work row':'row'),t=el('div');
  t.append(el('div','unit','第 '+k+' 課'),el('h3','',d.title));head.append(t);article.append(head);
  
- let score=el('div','score',d.score??'未評分');if(d.score!=null)score.append(el('small','',' / 100'));head.append(score);
+ let score=el('div','score',d.score==null?'未評分':'評分 '+d.score+' / 100');head.append(score);
  if(d.submission)article.append(el('p','work text-submission','文字作答　'+d.submission));
  d.images.forEach((src,i)=>{let btn=el('button','image'),img=el('img');img.src=src;img.alt=d.title+'心智圖，第 '+(i+1)+' 張';btn.append(img,el('span','','＋ 查看大圖'));btn.onclick=()=>{$('caption').textContent='第 '+k+' 課心智圖';$('detail').src=src;$('detail').alt=img.alt;$('viewer').showModal()};article.append(btn)});
  let b=el('div','work'),detail=el('details'),lines=cleanFeedback(d.lines);
- b.append(el('p','excerpt',lines[0]));
+ const growth=feedbackGrowth(lines), panel=el('div','growth');
+ for(const [key,title,css] of [['good','🌟 我做得好的地方',''],['next','🎯 我下一次可以更好的地方',' next']]){
+  const box=el('section','growth-box'+css),value=growth[key];
+  box.append(el('h4','',title),el('p',value?'':'muted',value||'原始評語未明確列出，請參考下方完整評語。'));
+  panel.append(box);
+ }
+ panel.append(el('p','growth-source','摘自 Edcafe 原始評語，未新增或改寫評分。'));
+ b.append(panel);
  detail.append(el('summary','','完整評語與修改建議'));lines.forEach(l=>detail.append(el('p','full',l)));b.append(detail);article.append(b);return article;
 }
 function render(items){
- $('who').textContent='學習紀錄';
+ $('who').textContent='我的作品與下一步';$('scoreSummary').open=false;
  const graded=items.filter(d=>Number.isFinite(d.score)),many=graded.length>=2;
  const mean=graded.length?+(graded.reduce((n,d)=>n+d.score,0)/graded.length).toFixed(1):'—';
  const diff=many?graded.at(-1).score-graded[0].score:0;
@@ -74,7 +94,7 @@ function render(items){
 function clearView(){
  $('viewer').close();$('detail').removeAttribute('src');$('results').hidden=true;$('gate').hidden=false;
  for(let key of ['cards','metrics','who','note','chart','error'])$(key).replaceChildren();
- $('chart').removeAttribute('aria-label');$('login').reset();$('detail').alt='';$('caption').textContent='';window.scrollTo(0,0);
+ $('chart').removeAttribute('aria-label');$('scoreSummary').open=false;$('login').reset();$('detail').alt='';$('caption').textContent='';window.scrollTo(0,0);
 }
 $('close').onclick=()=>$('viewer').close();
 $('detail').onclick=$('toggle').onclick=()=>{$('toggle').textContent=$('zoom').classList.toggle('big')?'縮小':'放大'};
@@ -84,6 +104,41 @@ function cleanFeedback(lines){
   .replace(/^(?:班級座號|座號|學號)?[\s:：]*[0-9０-９]{5}(?![0-9０-９])(?:\s*同學)?[\s、,，:：！!。]*/u,''))
   .filter(line=>line&&!/\d{5}|2\s*0\s*\d[\s/—-]+\d{1,2}(?!\d)|班級|座號|學號|姓名|[\d一二三四五六七八九十]\s*(?:班|號)|@/u.test(line.normalize('NFKC')));
  return result.length?result:['評語待確認。'];
+}
+
+function feedbackGrowth(lines){
+ // Extract only clearly marked source text. Ambiguous feedback stays in full comments.
+ const result={good:'',next:''};
+ const positive='做得好的地方|做得很好的地方|值得肯定的地方|亮點|優點|優勢|可取之處|表現良好|值得肯定|做得不錯|表現優異|正向回饋';
+ const improvement='我下一次可以更好的地方|可以更好的地方|可改進的地方|改進方向|改進建議|修改建議|改善建議|加強建議|具體建議|下一步建議|待改進|待加強|需要改進|需要加強|建議';
+ const headings=new RegExp('^('+positive+'|'+improvement+')(?:\\s*[：:]\\s*|\\s*$)','u');
+ const goodHead=new RegExp('^(?:'+positive+')$','u');
+ const otherHead=/^(?:總結|總評|整體評語|整體表現|評分|分數|評量|評分依據|評分標準|內容|架構|版面|正確性|完整性|創意|地理概念|建議與評分)(?:\s*[：:]|\s*$)/u;
+ const clean=s=>s.replace(/^\s*(?:[-*•●▪◆✅🌟🎯💡]+|\d+[.、）)]|[一二三四五六七八九十]+[、.])\s*/u,'').trim();
+ const positiveCue=/(?:值得肯定|做得(?:很好|不錯)|表現(?:良好|優異)|清楚(?:呈現|標示|說明|表達)|正確(?:標示|辨識|描述|說明|呈現)|完整(?:呈現|標示|說明)|條理清楚|脈絡清楚|整齊清楚|善用|很有創意)/u;
+ const negativeCue=/(?:不夠|不足|不完整|不清楚|不正確|不適當|不太|未能|沒有|尚未|欠缺|缺少|仍需|錯誤|誤解|需要|建議|可以再|可再|若能|但|然而|如果|雖然)/u;
+ const nextCue=/(?:建議(?:你|可|將|補|多|加|用|把|再|先|增加|改|使用|說明|標|仔細|注意|檢查)|可以再|可再|若能|需要(?:補充|增加|加強|改進|修正|標示|說明)|下次(?:可以|可|試著|建議))/u;
+ let section='';
+ for(const raw of lines){
+  // Split line breaks and clearly punctuated sentences, but preserve source words.
+  for(const part of raw.split(/\n|(?<=[。！？；])\s*/u)){
+   let sentence=clean(part);
+   if(!sentence||sentence==='評語待確認。')continue;
+   const head=sentence.match(headings);
+   if(head){
+    section=goodHead.test(head[1])?'good':'next';
+    sentence=sentence.slice(head[0].length).trim();
+    if(!sentence)continue;
+   }else if(otherHead.test(sentence)||/^[^：:。！？]{1,12}[：:]/u.test(sentence)&&!positiveCue.test(sentence)&&!nextCue.test(sentence)){
+    section='';continue;
+   }
+   if(nextCue.test(sentence)){if(!result.next)result.next=sentence;continue}
+   if(section==='good'&&!negativeCue.test(sentence)&&!result.good){result.good=sentence;continue}
+   if(section==='next'&&!result.next){result.next=sentence;continue}
+   if(positiveCue.test(sentence)&&!negativeCue.test(sentence)&&!result.good)result.good=sentence;
+  }
+ }
+ return result;
 }
 
 $('mode').textContent='心智圖與評語';
